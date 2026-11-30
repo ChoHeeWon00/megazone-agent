@@ -101,6 +101,9 @@ for q in tests:
         print("[명함 정보]")
         print("회사 명 : ", answer.company )
         print("이름 : ", answer.name )
+        print("phone : ", answer.phone )
+        print("email : ", answer.email )
+        print("address : ", answer.address )
     else:
         print("[일반 대화]")
         print(answer.ai_msg)
