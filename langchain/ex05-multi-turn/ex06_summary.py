@@ -10,6 +10,7 @@ agent = create_agent(
     middleware=[
         SummarizationMiddleware(
             model=get_llm(), #압축에 사용할 모델
+            #trigger=("tokens", 4000)
             trigger=("messages", 8), # 압축 시점 : msg가 8개 가 넘어가면
             keep=("messages", 4), # 원본 유지 개수 : 4, 나머지는 압축
             summary_prompt="다음 대화에서 사용자 정보와 핵심 내용을 한국어로 짧게 요약해:\n{messages}"
