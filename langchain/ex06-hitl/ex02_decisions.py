@@ -39,21 +39,33 @@ def run(question:str, thread_id:str):
     role = [] #사용자 선택할 수 있는값 표현
     if "__interrupt__" in result:
         req = result["__interrupt__"][0].value
+        print("---- req ----")
+        print( req )
         print("-- 앞으로 할일 ---")
         for ai in req["action_requests"]:
             print(ai["name"], ai["args"])
-
         print("-- 사용자 선택 --")
         for r in req["review_configs"]:
             print(r["action_name"], r["allowed_decisions"])
             role = r["allowed_decisions"]
         print("--- 선택하기 ---")
         choice = input(f"입력 {role} : ")
-
         if choice == "approve":
             decision = {"type":"approve"}
         elif choice == role[1]:
-            pass
+            key = input("고칠항목 ( to/subject/body ) key 입력 : ")
+            value = input(f"새 {key} 값 입력 : ")
+
+            action = req["action_requests"][0]
+#{'to': 'test@test.com', 'subject': '내일 회의', 'body': '내일 회의는 10시입니다.'}
+            new_args = {**action["args"], key:value}
+            #print("---old args => " , action["args"] )
+            #print("---new args => " , new_args )
+            decision = {
+                "type":"edit",
+                "edited_action":{"name":action["name"], "args":new_args}
+            }
+
         else:
             reason = "사용자가 거절했습니다"
             decision = {"type":"reject", "message":reason}
@@ -62,7 +74,8 @@ def run(question:str, thread_id:str):
             )
         print("=== 최종 답변 ===")
         print( result["messages"][-1].content )
-
+        print("--"*10)
+        type_print( result )
     """
     type_print( result )
     print("--"*10)
