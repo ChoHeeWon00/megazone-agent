@@ -44,10 +44,24 @@ if __name__ == "__main__":
             action_items =[{"owner":"김부장","task":"로그분석","due":None}]
         )
         print("저장 전 id 확인 : ", row.id)
-        db.add( row )
-        db.commit()
-        db.refresh( row )
+        #db.add( row )
+        #db.commit()
+        #db.refresh( row )
         print("저장 후 id 확인 : ", row.id)
+
+        all_rows = db.query(MinutesTable).all()
+        print("-- 목록 불러오기 --")
+        print(len(all_rows), type(all_rows), type(all_rows[0]) )
+
+        found = db.get(MinutesTable, 1)
+        print( found )
+        print( found.id )
+        print( found.title )
+
+        same = db.query(MinutesTable) \
+                .filter(MinutesTable.title == "연습회의").first()
+        print( same.summary )
+        
     except:
         pass
     finally:
