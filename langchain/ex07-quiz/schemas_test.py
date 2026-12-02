@@ -104,9 +104,13 @@ def update_action_item_to_db(update : ActionItemUpdate):
     print("--- 수정 후 확인 db ---")
     print( row.action_items )
 
-
+def delete_minutes_to_db( id : int ):
+    row = db.get(db_test.MinutesTable, id)
+    db.delete( row )
+    db.commit()
 
 if __name__ == "__main__":
+    
     row = Minutes(
         title="연습회의" ,
         meeting_date = date(2026,12,2),
@@ -139,8 +143,9 @@ if __name__ == "__main__":
     print( read_rows[0] )
 
     update = ActionItemUpdate(
-                id=4, owner="김부장", due="2027-12-12", task="로그분석-22")
+                id=5, owner="김부장", due="2027-12-12", task="로그분석-22")
     update_action_item_to_db( update )
+    delete_minutes_to_db( 5 )
 
 
 
