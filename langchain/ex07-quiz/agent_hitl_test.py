@@ -49,7 +49,8 @@ def ask_decision( req : dict):
     if choice == "e":
         pass
     if choice == "r":
-        pass
+        reason = input("거절 이유 입력 : ")
+        return {"type":"reject", "message": reason }
 
 
 def run( agent, payload, config ):
