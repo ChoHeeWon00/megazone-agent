@@ -28,12 +28,14 @@ SAMPLES = [
         로그인 버그는 이대리가 12/5까지 수정.
         마케딩 베너는 박사원이 시안 2개 금요일까지.
         다음 회의 12/28
-    """
+    """,
+    "26번 내용 확인해줘"
 ]
 if __name__ == "__main__":
     create_table()
     result = agent.invoke({"messages":[
-                        {"role":"user", "content":SAMPLES[0]}]
+                        {"role":"user", 
+                         "content":SAMPLES[1]}]
                     })
     print("--- agent 결과 ---")
     #print( result )
@@ -43,3 +45,4 @@ if __name__ == "__main__":
         
     print("--- 최종 답변 ---")
     print( result["messages"][-1].content)
+
