@@ -21,6 +21,7 @@ class Minutes(Base):
     decisions : Mapped[list] = mapped_column(JSON) # 정해진 일 목록
     action_items : Mapped[list] = mapped_column(JSON) # 할일 목록[{owner, task, due},{},,,]
     create_at : Mapped[datetime] = mapped_column(DateTime, default=datetime.now) #생성 날짜
+
 MinutesTable = Minutes
 
 SessionLocal = sessionmaker(autoflush=False, bind=engine)
