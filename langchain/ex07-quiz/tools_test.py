@@ -27,6 +27,7 @@ def save_minutes( **kwargs ):
     #db.close()
     with SessionLocal() as db:
         result = add_minutes(Minutes.model_validate(kwargs), db)
+    return f"저장 완료 (id={result.id})"
 
 if __name__ == "__main__":
     row = Minutes(
@@ -37,4 +38,7 @@ if __name__ == "__main__":
         decisions = ["회의에서 정해진것","장애 원인은 로그분석으로 확인"],
         action_items =[{"owner":"김부장","task":"1로그분석","due":"2026-12-02"}]
     )
-    save_minutes.invoke( row )
+    result = save_minutes.invoke( row )
+    print("저장 번호 확인 : ", result)
+
+TOOLS = [save_minutes]
