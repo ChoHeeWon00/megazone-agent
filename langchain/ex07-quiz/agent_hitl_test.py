@@ -47,7 +47,19 @@ def ask_decision( req : dict):
     if choice == "a":
         return {"type":"approve"}
     if choice == "e":
-        pass
+        print("--- 수정 ---")
+        #req["args"]
+        key = input("수정할 key 입력 : ") #title
+        value = input(f"{key} 내용 입력 : ")
+        req["args"][key] = value
+
+        return {"type":"edit", 
+                    "edited_action":{
+                        "name": req["name"],
+                        "args" : req["args"]
+                    } 
+                }
+    
     if choice == "r":
         reason = input("거절 이유 입력 : ")
         return {"type":"reject", "message": reason }
@@ -59,10 +71,11 @@ def run( agent, payload, config ):
     #print( result )
     print("--"*10)
     #print( result["messages"][-1].content )
-    requests = result["__interrupt__"][0].value["action_requests"]
-    print( requests ) 
-    decisions = ask_decision( requests[0] )
-    result = agent.invoke(Command(resume={"decisions":[decisions]}), config)
+    if "__interrupt__" in result:
+        requests = result["__interrupt__"][0].value["action_requests"]
+        print( requests ) 
+        decisions = ask_decision( requests[0] )
+        result = agent.invoke(Command(resume={"decisions":[decisions]}), config)
     
     print("--- 최종 결과 ---")
     print( result )
@@ -74,4 +87,5 @@ if __name__ == "__main__":
     create_table()
     agent = build_agent( InMemorySaver() )
     config = {"configurable":{"thread_id":"aaa"} }
-    run(agent, {"messages":[{"role":"user","content":SAMPLES[0]}] } ,config)
+    msg = "30번 내용 보여줘"
+    run(agent, {"messages":[{"role":"user","content":msg }] } ,config)
