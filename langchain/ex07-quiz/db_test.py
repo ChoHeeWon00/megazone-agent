@@ -53,15 +53,50 @@ if __name__ == "__main__":
         print("-- 목록 불러오기 --")
         print(len(all_rows), type(all_rows), type(all_rows[0]) )
 
+        """
         found = db.get(MinutesTable, 1)
         print( found )
         print( found.id )
         print( found.title )
-
+        """
         same = db.query(MinutesTable) \
-                .filter(MinutesTable.title == "연습회의").first()
+                .filter(MinutesTable.title == "연습회의(수정)").first()
         print( same.summary )
+
+        print("수정 전 확인", same.title, same.summary)
+        same.title = "연습회의(수정)"
+        same.summary = "수정 연습"
+        db.commit()
+        db.refresh( same )
+        print("수정 후 확인", same.title, same.summary)
+
+        print("--- 수정전 데이터 확인 ---")
+        print( same.attendees )
+        print( same.action_items )
         
+        attendees = copy.deepcopy( same.attendees )
+        action_items = copy.deepcopy( same.action_items )
+        
+        attendees[0] = "홍길동"
+        action_items[0]["due"] = "2027-12-12"
+
+        print(f"원본 데이터 : {same.attendees}")
+        print(f"복사본 데이터 : {attendees}")
+        
+        same.attendees = attendees
+        same.action_items = action_items
+
+        db.commit()
+        db.refresh( same )
+        print("--- 수정 후 데이터 확인 ---")
+        print( same.attendees )
+        print( same.action_items )
+
+        #db.delete( same )
+        count = db.query(MinutesTable).delete()
+        db.commit()
+        print("삭제 개수 : ",count)
+
     except:
         pass
     finally:
