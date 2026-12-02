@@ -42,6 +42,7 @@ def get_minutes(minutes_id:int):
     if not result:
         return f"{minutes_id}번 회의록은 없습니다"
     return result.model_dump_json()
+
 if __name__ == "__main__":
     print( get_minutes.invoke({"minutes_id":26}) )
 
