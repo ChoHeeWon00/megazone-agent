@@ -58,12 +58,10 @@ def ask_decision( req : dict):
                         "name": req["name"],
                         "args" : req["args"]
                     } 
-                }
-    
+                }    
     if choice == "r":
         reason = input("거절 이유 입력 : ")
         return {"type":"reject", "message": reason }
-
 
 def run( agent, payload, config ):
     result = agent.invoke( payload, config )
@@ -76,13 +74,11 @@ def run( agent, payload, config ):
         print( requests ) 
         decisions = ask_decision( requests[0] )
         result = agent.invoke(Command(resume={"decisions":[decisions]}), config)
-    
     print("--- 최종 결과 ---")
     print( result )
     print("--"*10)
     print( result["messages"][-1].content )
     
-
 if __name__ == "__main__":
     create_table()
     agent = build_agent( InMemorySaver() )
