@@ -30,3 +30,5 @@ for k, v in dict_docs.items():
     print(k, len(v),":", v)
     for vv  in v:
         print(" -", vv )
+
+
