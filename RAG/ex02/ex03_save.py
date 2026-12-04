@@ -18,5 +18,7 @@ vs = FAISS.from_documents( docs, emb )
 end = time.time() - start
 print( "종료 : ", end )
 
+print( vs.similarity_search_with_score("질문", k=1) )
+
 vs.save_local("faiss_index", index_name="sample")
 print( "저장 완료 : faiss_index/sample")
