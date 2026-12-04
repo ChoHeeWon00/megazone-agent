@@ -1,7 +1,7 @@
 from langchain_community.document_loaders import CSVLoader, DirectoryLoader
 from pathlib import Path
 
-
+import time
 import os
 
 from langchain_community.vectorstores import FAISS
@@ -31,7 +31,14 @@ splitter = RecursiveCharacterTextSplitter(
                             chunk_size=300, chunk_overlap=50)
 chunks = splitter.split_documents( docs )
 
+print("-- 임베딩 시작 ---")
+start = time.time()
 vs = FAISS.from_documents( chunks, emb )
+end = time.time() - start
+print("종료 : ", end)
+
+vs.save_local("faiss_index", index_name="quiz02")
+
 
 q = """실손 알려줘"""
 results = vs.similarity_search_with_score( q, k=3)
