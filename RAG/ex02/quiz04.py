@@ -32,7 +32,7 @@ llm_struct = llm.with_structured_output( DeptSelection )
 #print( llm_struct.invoke("아이티하고 총무확인하고 싶어"))
 
 # user : {"clearance": 1, "dept": "총무"}
-def build_filter( user : dict , depts : list[str]):
+def build_filter( user : dict , depts : list[str] | None = None):
     if user.get("all_access"):
         #return None
         return { "dept" : {"$in": depts} }
