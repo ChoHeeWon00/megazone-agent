@@ -2,6 +2,13 @@ import os
 from langchain_aws import BedrockEmbeddings
 from langchain_community.vectorstores import FAISS
 
+from typing import Literal
+from pydantic import BaseModel, Field
+from llm_config import get_llm
+
+llm = get_llm()
+
+
 emb = BedrockEmbeddings(model_id=os.getenv("BEDROCK_EMBEDDING_ID"),
                                 credentials_profile_name="my-bedrock")
 
@@ -15,6 +22,14 @@ USERS = {
     "팀장":     {"clearance": 3, "dept": "인사"},
     "임원":     {"clearance": 5, "dept": "경영", "all_access": True},
 }
+
+class DeptSelection( BaseModel ):
+    depts : list[ Literal["법무", "IT","총무", "인사"] ] = Field(
+        description="사용자가 조회하는 부서 목록. 언급이 없으면 빈 리스트"
+    )
+
+llm_struct = llm.with_structured_output( DeptSelection )
+#print( llm_struct.invoke("아이티하고 총무확인하고 싶어"))
 
 # user : {"clearance": 1, "dept": "총무"}
 def build_filter( user : dict ):
@@ -37,6 +52,11 @@ def db_search( user : dict):
 while True:
     name = input("신입사원 / 팀장 / 임원 : ")
     user = USERS.get(name)
+
+    #if 임원이라면:
+    #    입력한다. 검색하고자 하는 부서 : 아이디와 회계를 확인하고 싶어
+    #    llm을 통해 해당 문자열에 맞는 [ it, 회계 ]
+
     docs =  db_search( user )
     print(f"-- {name} - level : {user["clearance"]} dept : {user["dept"]} --")
     for doc in docs:
