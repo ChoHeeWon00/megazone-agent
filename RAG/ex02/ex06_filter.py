@@ -34,4 +34,10 @@ result = vs.similarity_search(
             "규정 알려줘", k=10, fetch_k=100, filter = filter )
 for d in result:
     print(f"{d.metadata["cat"]} - {d.metadata["level"]}")
-    
+
+
+print( vs.index.ntotal )
+
+result = vs.similarity_search(
+            "규정 알려줘", k=vs.index.ntotal, filter=None )
+print( len(result) )
