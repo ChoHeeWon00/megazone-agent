@@ -48,7 +48,6 @@ print(r)
 print( r.pop("content") )
 print(r)
 
-
 docs = [
     Document(page_content=r.pop("content"), metadata=r)
     for r in df_2.to_dict("records")
