@@ -11,6 +11,7 @@ emb = BedrockEmbeddings(
     )
 vs = FAISS.load_local("faiss_index", emb, index_name="filter",
                             allow_dangerous_deserialization=True )
+
 filter = {"$and":[
     {"cat":{"$eq":"복지"} },
     {"status":{"$eq":"published"} }
