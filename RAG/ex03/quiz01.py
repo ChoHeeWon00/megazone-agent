@@ -21,7 +21,6 @@ print( stored_docs[0]) #list로 [Document] 변환
 print( "type : ", type(stored_docs[0]) )
 print("저장된 문서 수:", len(stored_docs) )
 
-
 print("--- bm25확인 ---")
 # 원문으로 BM25 생성
 bm25 = BM25Retriever.from_documents(stored_docs, preprocess_func=m.morphs, k=3)
@@ -42,9 +41,6 @@ ensemble = EnsembleRetriever(retrievers=[bm25, retriever], weights=[0.5, 0.5])
 for data in ensemble.invoke("실손보험 병원비 보장"):
     print( data.page_content )
     print("--"*20)
-
-
-
 
 def format_docs(docs):
     return "\n\n".join( d.page_content for d in docs)
