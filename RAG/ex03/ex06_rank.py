@@ -26,3 +26,34 @@ result = ensemble.invoke( q )
 for i, d in enumerate(result):
     print(i,":",d.page_content)
     print("--"*10)
+
+#BEDROCK_RERANK_ID=cohere.rerank-v3-5:0
+#BEDROCK_RERANK_REGION=ap-northeast-1
+RERANK_REGION = os.getenv("BEDROCK_RERANK_REGION","ap-northeast-1")
+RERANK_ID = os.getenv("BEDROCK_RERANK_ID")
+RERANK_ARN = f"arn:aws:bedrock:{RERANK_REGION}::foundation-model/{RERANK_ID}"
+
+compressor = BedrockRerank(
+    model_arn=RERANK_ARN,
+    region_name=RERANK_REGION,
+    credentials_profile_name="my-bedrock",
+    top_n=3
+)
+compression_retriever = ContextualCompressionRetriever(
+    base_compressor=compressor, base_retriever=ensemble
+)
+result = compression_retriever.invoke( q )
+print("-- compression --")
+for d in result:
+    print(f"{d.metadata["relevance_score"]:.3f} - {d.page_content}")
+    print("--"*10)
+
+print( result )
+
+print("--- 0.5 이상 필터 ---")
+THRESHOLD = 0.5
+docs = [d for d in result if d.metadata["relevance_score"] >= THRESHOLD]
+
+for d in docs:
+    print(f"{d.metadata["relevance_score"]:.3f} - {d.page_content}")
+    print("--"*10)
