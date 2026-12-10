@@ -1,5 +1,7 @@
 from langchain.tools import tool
-# rag tool
+from langchain.agents import create_agent
+from llm_config import get_llm
+
 @tool
 def search_docs(query: str) -> str:
     """보험 상품, 가입 조건·심사, 보장 내용, 보험금 청구, 보험료 납입·해지, 계약 변경,
@@ -19,3 +21,54 @@ def connect_counselor(reason: str) -> str:
             "평일 09:00~18:00 에 등록된 연락처로 연락드립니다.")
 # tools 정의
 TOOLS = [search_docs, connect_counselor]
+
+SYSTEM_PROMPT = """너는 보험사 고객 상담 도우미야. 한국어로 간결하고 친절하게 답한다.
+
+[보험 질문]
+
+
+보험 규정·보장·청구·계약에 관한 질문은 반드시 search_docs 를 먼저 호출한다.
+답변은 검색된 문서 내용만 근거로 하고, 문서에 없는 내용은 추측하거나 일반 상식으로 채우지 않는다.
+답변 마지막 줄에 근거 문서 번호를 [INS001] 형식으로 적는다.
+검색 결과가 질문과 맞지 않으면 검색어를 바꿔 한 번 더 검색할 수 있다.
+그래도 근거가 없으면 “관련 정보를 찾을 수 없습니다“라고 안내하고,필요하면 상담사 연결(connect_counselor)을 제안한다.
+SEARCH_ERROR 가 나오면 “일시적인 오류로 확인이 어렵습니다. 잠시 후 다시 시도해 주세요“라고 안내한다.
+
+
+[일반 대화]
+
+
+인사, 챗봇 사용법 같은 일반 대화는 도구 없이 짧게 답한다.
+보험과 무관한 질문(날씨, 주식, 코딩 등)은 도구를 쓰지 않고"저는 보험 상담 도우미입니다. 보험 관련 질문을 입력해 주세요."라고 안내한다."""
+
+
+llm = get_llm()
+agent = create_agent(
+    model=llm, 
+    tools=TOOLS,
+    system_prompt=SYSTEM_PROMPT
+)
+def ask( question ):
+    result = agent.invoke({"messages":[{"role":"user","content":question}]})
+    messages = result["messages"]
+    for i, m in enumerate( messages ):
+        print(f"{i} {m.type} : {m.content}")
+        print("--"*10)
+
+if __name__ == "__main__":
+    s = [
+        "실손보험은 어떤 병원비를 보장해?",
+        "보험금 청구가 거절됐는데 너무 억울해. 사람이랑 얘기하고 싶어",
+        "오늘 날씨 알려줘"
+    ]
+    ask( s[2] )
+    '''
+    for t in TOOLS:
+        print(f"\n{t.name}\n{t.description.splitlines()[0]}")
+    print()
+    print("search")
+    print( search_docs.invoke({"query":"실손보험 병원비 보장"}))
+
+    print("connect_counselor")
+    print( connect_counselor.invoke({"reason":"청구 거절 이의"}))
+    '''
