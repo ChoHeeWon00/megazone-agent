@@ -99,7 +99,6 @@ def search_docs(query: str) -> str:
     docs = format_docs( rag_docs )
     print( docs )
     return docs # 하나의 문자열로 만들어 agent에게 전달
-
 # 상담사 연결 tool
 @tool
 def connect_counselor(reason: str) -> str:
