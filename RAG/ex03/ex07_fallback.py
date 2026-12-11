@@ -77,6 +77,7 @@ prompt = ChatPromptTemplate.from_messages([
     """),
     ("human","{question}")
 ])
+
 def format_docs( docs ):
     return "\n\n".join( f"{d.metadata.get("doc_id", i)} {d.page_content}" 
                                                 for i, d in enumerate(docs) )

@@ -12,8 +12,38 @@ from langchain_classic.retrievers import ContextualCompressionRetriever
 
 from langchain_aws import BedrockRerank
 
+from pydantic import BaseModel, Field
+from typing import Literal
 
 PROFILE = "my-bedrock"
+
+Category = Literal["answer", "no_evidence",  "out_of_scope", ]
+class Evidence(BaseModel):
+    doc_id: str = Field(
+        description="근거 문서 번호. search_docs 결과의 [문서번호] 값을 그대로 적는다. 예: 'INS001'"
+    )
+    score: float = Field(
+        description="리랭커 관련도 점수(0~1). search_docs 결과의 [점수] 값을 반올림·변경 없이 그대로 적는다",
+    )
+    content: str = Field(
+        description="근거 문서 내용. search_docs 결과의 [내용] 값을 요약하거나 고치지 말고 그대로 옮긴다"
+    )
+class ChatResult(BaseModel):
+    """화면 출력·API 응답용 최종 결과."""
+    question: str = Field(description="검증을 거친 고객 질문 (앞뒤 공백 제거)")
+    category: Category | Literal["invalid"] = Field(
+        description="응답 분류. search_docs 결과의 [분류] 값을 그대로 적는다. 예: 'answer'"
+    )
+    len : int = Field(
+        description="근거 문서 개수를 적는다. search_docs 결과의 [근거 문서] 값을 그대로 적는다. 예:2개"
+    )
+    evidence: list[Evidence] = Field(
+        description="답변 근거 문서 목록. category 가 answer 일 때만 채워진다. search_docs 결과값",
+    )
+    answer: str = Field(description="고객에게 보여줄 최종 답변")
+
+
+
 
 m =MeCab()
 emb = get_emb()
@@ -38,17 +68,37 @@ compression_retriever = ContextualCompressionRetriever(
     base_compressor=compressor, base_retriever=ensemble
 )
 
+THRESHOLD = 0.2
+
+def format_docs_2( docs ):
+    return "\n\n".join( f"{d.metadata.get("doc_id", i)} {d.page_content}" 
+                                                for i, d in enumerate(docs) )
+def format_docs(docs):
+    return "\n\n".join(
+        f"""[분류] answer
+            [근거 문서] {len(docs)}개
+            [근거 번호] {d.metadata['doc_id']}
+            [점수] {d.metadata['relevance_score']:.3f}
+            [내용] {d.page_content}"""
+            for d in docs
+            )
+
 @tool
 def search_docs(query: str) -> str:
     """보험 상품, 가입 조건·심사, 보장 내용, 보험금 청구, 보험료 납입·해지, 계약 변경,
     특약, 보험사 앱·챗봇 이용 방법 등 보험 관련 '사실 정보'가 필요할 때 반드시 사용한다.
     query 에는 고객 질문의 핵심을 짧은 검색어로 넣는다. 예: '실손보험 통원비 보장'"""
     rag_docs = compression_retriever.invoke(query)  #"rag로 부터 검색 결과 가져옴"
+    #print( rag_docs )
+    rag_docs = [d for d in rag_docs 
+                   if d.metadata["relevance_score"] >= THRESHOLD ]
     print( rag_docs )
-
+    print( len(rag_docs ) )
     if not rag_docs:
         return "관련 문서를 찾지 못했습니다"
-    return "[문서번호] 내용이 들어옴" # 하나의 문자열로 만들어 agent에게 전달
+    docs = format_docs( rag_docs )
+    print( docs )
+    return docs # 하나의 문자열로 만들어 agent에게 전달
 
 # 상담사 연결 tool
 @tool
@@ -84,7 +134,8 @@ llm = get_llm()
 agent = create_agent(
     model=llm, 
     tools=TOOLS,
-    system_prompt=SYSTEM_PROMPT
+    system_prompt=SYSTEM_PROMPT,
+    response_format=ChatResult
 )
 def ask( question ):
     result = agent.invoke({"messages":[{"role":"user","content":question}]})
@@ -92,6 +143,18 @@ def ask( question ):
     for i, m in enumerate( messages ):
         print(f"{i} {m.type} : {m.content}")
         print("--"*10)
+    print( result )
+    print("=="*10)
+    print( result["structured_response"] )
+    
+    print("--- 최종 출력 ---")
+    chatResult = result["structured_response"]
+    print(f"[질문] {chatResult.question}")
+    print(f"[분류] {chatResult.category}")
+    print(f"[근거 문서] {chatResult.len}")
+    for d in chatResult.evidence:
+        print(f"  {d.score} [{d.doc_id}] {d.content}")
+    print(f"[최종 답변] {chatResult.answer}")
 
 if __name__ == "__main__":
     s = [
