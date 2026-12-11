@@ -14,6 +14,7 @@ def main():
     while True:
         print("\n========== 보험 상담 메뉴 ==========")
         for no, name in MENU.items():
+
             print(f"  {no}. {name}")
         print("  exit 종료") 
         choice = input("선택 > ")
