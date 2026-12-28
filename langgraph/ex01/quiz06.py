@@ -8,6 +8,7 @@ def charge(state):
     battery = state["battery"] + 20
     print("충전 중 . . .", battery)
     return {"battery":battery}
+
 def full(state):
     return {"full":f"{state["battery"]}% 충전완료"}
 
