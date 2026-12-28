@@ -20,12 +20,18 @@ class RAGState(TypedDict):
     documents: list[str] #유사한 값 2개 저장(sysmsg사용할 근거 문서)
     answer: str #llm 추론 결과
 
-
 def retrieve_node(state): # 백터DB 검색
     hits = retriever.invoke(state["question"])
+    print("-- retrieve_node --")
+    print( hits)
+    print("--"*10)
     return {"documents": [d.page_content for d in hits]}
 def generate_node(state): # llm 추론
     ctx = "\n".join(state["documents"])
+    ctx = """
+            연차 휴가는 연 15일
+            식대를 매월 지원
+    """
     p = f"""답변은 한국어.
             문서:
             {ctx}
@@ -34,7 +40,6 @@ def generate_node(state): # llm 추론
             {state['question']}
             답변:"""
     return {"answer": llm.invoke(p).content}
-
 
 g = StateGraph(RAGState)
 g.add_node("retrieve", retrieve_node)
@@ -47,6 +52,7 @@ g.add_edge("generate", END)
 app = g.compile()
 
 r = app.invoke({"question":"연차 휴가 며칠?"})
+
 print("--- invoke 출력 ---")
 print( f"[질문] {r["question"]}" )
 print(f"[답변] {r["answer"]}")
