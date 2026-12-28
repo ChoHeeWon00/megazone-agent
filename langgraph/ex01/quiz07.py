@@ -5,7 +5,6 @@ class State(TypedDict):
     tries : int
     ok : bool
     result : str
-
 def check( state ):
     tries = state.get("tries", 0)
     ok = False
